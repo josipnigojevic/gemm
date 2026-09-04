@@ -1,0 +1,11 @@
+.git
+.gitignore
+.next
+node_modules
+generated-qr
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+README.md
