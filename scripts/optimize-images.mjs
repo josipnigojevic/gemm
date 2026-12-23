@@ -16,10 +16,4 @@ for (const filename of filenames) {
   await rename(temporary, source);
 }
 
-await sharp(join(process.cwd(), "public", "og.png"))
-  .resize(1200, 630, { fit: "cover" })
-  .png({ compressionLevel: 9, palette: true, quality: 92 })
-  .toFile(join(process.cwd(), "public", "og.optimized.png"));
-
-await rename(join(process.cwd(), "public", "og.optimized.png"), join(process.cwd(), "public", "og.png"));
-console.log(`Optimized ${filenames.length} mineral images and public/og.png.`);
+console.log(`Optimizirano ${filenames.length} fotografija.`);

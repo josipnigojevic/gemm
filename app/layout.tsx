@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import { siteUrl } from "@/lib/site";
+import "@fontsource-variable/source-sans-3/wght.css";
+import "@fontsource-variable/source-serif-4/wght.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,22 +10,21 @@ export const metadata: Metadata = {
     default: "Zbirka minerala",
     template: "%s – Zbirka minerala",
   },
-  description: "Upoznajte 24 minerala, stijene i dragulja kroz priče o njihovu nastanku, sastavu i uporabi.",
-  alternates: { canonical: "/" },
+  description: "Upoznajte 24 minerala, stijena i dragulja iz zbirke: od čega su građeni, kako nastaju i čemu služe.",
   openGraph: {
     title: "Zbirka minerala",
-    description: "24 priče zapisane u kamenu — sastav, nastanak i uporaba minerala, stijena i dragulja.",
+    description: "Sastav, nastanak i uporaba 24 minerala, stijena i dragulja.",
     url: "/",
     siteName: "Zbirka minerala",
     locale: "hr_HR",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Zbirka minerala — 24 priče zapisane u kamenu" }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Zbirka minerala: četiri uglačana primjerka iz zbirke" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Zbirka minerala",
-    description: "24 priče zapisane u kamenu.",
-    images: ["/og.png"],
+    description: "Sastav, nastanak i uporaba 24 minerala, stijena i dragulja.",
+    images: ["/og.jpg"],
   },
   robots: {
     index: true,

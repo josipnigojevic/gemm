@@ -1,13 +1,15 @@
 import type { NextConfig } from "next";
+import imageWidths from "./content/image-widths.json";
 
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   compress: true,
   images: {
-    formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 604800,
-    qualities: [70, 75, 80, 85],
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
+    imageSizes: imageWidths.slice(0, 1),
+    deviceSizes: imageWidths.slice(1),
   },
   async headers() {
     return [
@@ -19,6 +21,11 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
         ],
+      },
+      {
+        // Adrese slika sadrže oznaku verzije (?v=…), pa se smiju trajno spremiti u predmemoriju.
+        source: "/images/minerals/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },

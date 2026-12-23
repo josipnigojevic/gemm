@@ -1,17 +1,24 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+
+export const metadata: Metadata = { title: "Stranica nije pronađena" };
 
 export default function NotFound() {
   return (
-    <main>
-      <SiteHeader compact />
-      <section className="not-found">
-        <p className="eyebrow"><span /> Pogreška 404</p>
-        <h1>Ovaj primjerak nije u vitrini.</h1>
-        <p>Adresa možda nije potpuna. Vratite se u katalog i odaberite jedan od 24 dokumentirana primjerka.</p>
-        <Link className="primary-link" href="/"><ArrowLeft size={17} /> Natrag na zbirku</Link>
-      </section>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="wrap min-h-[60svh] py-16 md:py-28" id="sadrzaj">
+        <h1 className="display max-w-[16ch] text-5xl md:text-7xl">Ovog primjerka nema u zbirci</h1>
+        <p className="mt-6 max-w-[52ch] text-lg text-muted">
+          Adresa je možda nepotpuna ili pogrešno upisana. Primjerak potražite u popisu svih 24.
+        </p>
+        <Link className="mt-4 inline-flex min-h-12 items-center text-lg font-semibold underline underline-offset-[0.35em]" href="/#zbirka">
+          Otvori popis primjeraka
+        </Link>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ChemText } from "@/components/ChemText";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getMineral, getMineralNeighbours, minerals } from "@/content/minerals";
+import { getMineral, getMineralNeighbours, imageCredit, minerals } from "@/content/minerals";
 import { contentSources } from "@/content/sources";
+import { mineralImagePath } from "@/lib/mineral-images";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = mineral.name;
   const description = mineral.shortDescription;
   const canonical = `/minerali/${mineral.slug}`;
-  const image = absoluteUrl(`/images/minerals/${mineral.slug}.jpg`);
+  const image = absoluteUrl(mineralImagePath(mineral.slug));
 
   return {
     title,
@@ -32,12 +34,35 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+function Section({ id, title, className = "", children }: { id: string; title: string; className?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`naslov-${id}`} className={className}>
+      <div className="wrap grid gap-4 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] md:gap-12 md:py-16">
+        <h2 className="display text-3xl md:text-4xl lg:text-[2.75rem]" id={`naslov-${id}`}>{title}</h2>
+        <div className="max-w-[66ch] text-lg leading-relaxed">{children}</div>
+      </div>
+    </section>
+  );
+}
+
 export default async function MineralPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const mineral = getMineral(slug);
   if (!mineral) notFound();
   const { previous, next } = getMineralNeighbours(slug);
-  const sources = contentSources[slug] || [];
+  const sources = contentSources[slug] ?? [];
+  const accent = { "--accent": mineral.accent } as React.CSSProperties;
+
+  const facts = [
+    ["Kemijska formula", mineral.formula],
+    ["Mohsova tvrdoća", mineral.hardness],
+    ["Skupina", mineral.family],
+    ["Boja", mineral.colours],
+    ["Sjaj", mineral.lustre],
+    ["Prozirnost", mineral.transparency],
+    ["Kristalni sustav", mineral.crystalSystem],
+    ["Tipičan oblik", mineral.typicalForm],
+  ];
 
   const schema = {
     "@context": "https://schema.org",
@@ -45,122 +70,120 @@ export default async function MineralPage({ params }: { params: Promise<{ slug: 
     headline: mineral.name,
     description: mineral.shortDescription,
     inLanguage: "hr",
-    image: absoluteUrl(`/images/minerals/${mineral.slug}.jpg`),
+    image: absoluteUrl(mineralImagePath(mineral.slug)),
     isPartOf: { "@type": "CollectionPage", name: "Zbirka minerala", url: siteUrl.toString() },
   };
 
+  const caption = `Izvor fotografije: ${imageCredit.source} · ${imageCredit.credit}`;
+
   return (
-    <main style={{ "--mineral-accent": mineral.accent } as React.CSSProperties}>
-      <SiteHeader compact />
+    <>
+      <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
 
-      <article>
-        <header className="detail-hero">
-          <div className="detail-title">
-            <nav className="breadcrumbs" aria-label="Putanja">
-              <Link href="/">Zbirka</Link><ChevronRight size={14} aria-hidden="true" /><span>{mineral.name}</span>
-            </nav>
-            <p className="eyebrow"><span /> Primjerak {String(mineral.index).padStart(2, "0")} od 24</p>
-            <h1>{mineral.name}</h1>
-            <p className="detail-classification">{mineral.classification}</p>
+      <main id="sadrzaj" style={accent}>
+        <article>
+          <div className="wrap grid pb-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:grid-rows-[auto_1fr] md:gap-x-12 md:py-10">
+            <header className="pt-4 pb-4 md:pt-2 md:pb-6">
+              <p className="text-base text-muted">Primjerak {mineral.index} od {minerals.length}</p>
+              <h1 className="display mt-1 text-[clamp(2.75rem,6.4vw,5.5rem)]">{mineral.name}</h1>
+              <p className="mt-2 text-lg text-muted">{mineral.classification}</p>
+            </header>
+
+            <figure className="max-md:-mx-5 md:col-start-2 md:row-span-2 md:row-start-1">
+              <div className="photo aspect-[5/4] md:aspect-square">
+                <Image
+                  src={mineralImagePath(mineral.slug)}
+                  alt={mineral.imageAlt}
+                  fill
+                  loading="eager"
+                  fetchPriority="high"
+                  className="object-cover"
+                  style={{ objectPosition: mineral.imagePosition }}
+                  sizes="(min-width: 1312px) 660px, (min-width: 768px) 52vw, 100vw"
+                />
+              </div>
+              <figcaption className="mt-2 text-sm text-muted max-md:hidden">{caption}</figcaption>
+            </figure>
+
+            <div>
+              <p className="mt-4 font-serif text-xl leading-snug md:mt-0 md:text-2xl">{mineral.shortDescription}</p>
+              <dl className="mt-4 border-t border-ink md:mt-6">
+                {facts.map(([label, value]) => (
+                  <div className="grid grid-cols-[9.5rem_1fr] gap-3 border-b border-line py-2 leading-snug" key={label}>
+                    <dt className="text-muted">{label}</dt>
+                    <dd className="font-semibold"><ChemText>{value}</ChemText></dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-sm text-muted md:hidden">{caption}</p>
+            </div>
           </div>
 
-          <figure className="detail-image">
-            <Image
-              src={`/images/minerals/${mineral.slug}.jpg`}
-              alt={mineral.imageAlt}
-              fill
-              preload
-              sizes="(max-width: 900px) 100vw, 55vw"
-            />
-            <span className="detail-index" aria-hidden="true">{String(mineral.index).padStart(2, "0")}</span>
-            {mineral.imageCredit ? (
-              <figcaption>
-                Fotografija: <a href={mineral.imageCredit.source} target="_blank" rel="noreferrer">{mineral.imageCredit.author}</a> · {mineral.imageCredit.license}
-              </figcaption>
+          <div className="border-t border-line">
+            <p className="wrap py-10 font-serif text-2xl leading-normal md:py-20 md:text-[2rem] md:leading-snug">
+              <span className="block max-w-[46ch]"><ChemText>{mineral.introduction}</ChemText></span>
+            </p>
+          </div>
+
+          <Section id="sastav" title="Kemijski sastav" className="border-t border-line">
+            <p><ChemText>{mineral.composition}</ChemText></p>
+            <p className="mt-5"><strong className="font-semibold">Građevni elementi:</strong> {mineral.elements}.</p>
+          </Section>
+
+          <Section id="nastanak" title="Kako nastaje?" className="bg-[color-mix(in_srgb,var(--accent)_16%,var(--color-paper))]">
+            <p><ChemText>{mineral.formation}</ChemText></p>
+          </Section>
+
+          <Section id="nalazista" title="Gdje se pronalazi?">
+            <p>{mineral.locations}</p>
+          </Section>
+
+          <Section id="povijest" title="Povijest i uporaba" className="border-t border-line">
+            <p>{mineral.history}</p>
+          </Section>
+
+          <Section id="zanimljivosti" title="Zanimljivosti" className="bg-limestone">
+            <ul className="space-y-5 font-serif text-xl leading-snug md:text-2xl md:leading-snug">
+              {mineral.facts.map((fact) => <li key={fact}><ChemText>{fact}</ChemText></li>)}
+            </ul>
+          </Section>
+
+          <section aria-labelledby="naslov-izvori" className="wrap grid gap-3 py-10 text-base text-muted md:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] md:gap-12 md:py-14">
+            <h2 className="text-lg font-semibold text-ink" id="naslov-izvori">Izvori i napomena</h2>
+            <div className="max-w-[66ch]">
+              <ul>
+                {sources.map((source) => (
+                  <li key={source.url}>
+                    <a className="inline-block py-2.5 underline decoration-muted/50 underline-offset-4 hover:text-ink hover:decoration-ink" href={source.url} rel="noreferrer">{source.label}</a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4">
+                Naziv izloženog primjerka preuzet je s oznake u zbirci i nije potvrđen laboratorijskom analizom. Tekst opisuje vrstu općenito.
+              </p>
+            </div>
+          </section>
+        </article>
+
+        <nav aria-label="Susjedni primjerci" className="border-t border-line">
+          <div className="wrap grid grid-cols-2">
+            {previous ? (
+              <Link className="group flex min-h-24 flex-col justify-center gap-1 border-r border-line py-5 pr-4" href={`/minerali/${previous.slug}`}>
+                <span className="flex items-center gap-2 text-base text-muted"><ArrowLeft size={18} aria-hidden="true" />Prethodni</span>
+                <span className="font-serif text-xl leading-tight font-semibold group-hover:underline md:text-3xl">{previous.name}</span>
+              </Link>
             ) : null}
-          </figure>
-
-          <div className="detail-intro">
-            <p>{mineral.introduction}</p>
-            <a className="jump-link" href="#nastanak">Kako je nastao? <ArrowRight size={17} aria-hidden="true" /></a>
+            {next ? (
+              <Link className="group flex min-h-24 flex-col items-end justify-center gap-1 py-5 pl-4 text-right" href={`/minerali/${next.slug}`}>
+                <span className="flex items-center gap-2 text-base text-muted">Sljedeći<ArrowRight size={18} aria-hidden="true" /></span>
+                <span className="font-serif text-xl leading-tight font-semibold group-hover:underline md:text-3xl">{next.name}</span>
+              </Link>
+            ) : null}
           </div>
-
-          <aside className="quick-facts" aria-label="Osnovna svojstva">
-            <div className="formula-block"><span>Kemijska formula</span><strong>{mineral.formula}</strong></div>
-            <dl>
-              <div><dt>Mohsova tvrdoća</dt><dd>{mineral.hardness}</dd></div>
-              <div><dt>Boja</dt><dd>{mineral.colours}</dd></div>
-              <div><dt>Prozirnost</dt><dd>{mineral.transparency}</dd></div>
-              <div><dt>Sjaj</dt><dd>{mineral.lustre}</dd></div>
-              <div><dt>Kristalni sustav</dt><dd>{mineral.crystalSystem}</dd></div>
-              <div><dt>Tipičan oblik</dt><dd>{mineral.typicalForm}</dd></div>
-            </dl>
-          </aside>
-        </header>
-
-        <div className="detail-body">
-          <nav className="section-nav" aria-label="Sadržaj stranice">
-            <p>Na ovoj stranici</p>
-            <a href="#sastav">Kemijski sastav</a>
-            <a href="#nastanak">Kako nastaje?</a>
-            <a href="#nalazista">Gdje se pronalazi?</a>
-            <a href="#povijest">Povijest i uporaba</a>
-            <a href="#zanimljivosti">Zanimljivosti</a>
-            <a href="#izvori">Izvori</a>
-          </nav>
-
-          <div className="story-sections">
-            <section id="sastav" className="story-section">
-              <p className="section-number">01</p>
-              <div><p className="eyebrow"><span /> Građa</p><h2>Kemijski sastav</h2><p>{mineral.composition}</p></div>
-            </section>
-            <section id="nastanak" className="story-section formation-section">
-              <p className="section-number">02</p>
-              <div><p className="eyebrow"><span /> Geološka priča</p><h2>Kako nastaje?</h2><p>{mineral.formation}</p></div>
-            </section>
-            <section id="nalazista" className="story-section">
-              <p className="section-number">03</p>
-              <div><p className="eyebrow"><span /> Na karti svijeta</p><h2>Gdje se pronalazi?</h2><p>{mineral.locations}</p></div>
-            </section>
-            <section id="povijest" className="story-section">
-              <p className="section-number">04</p>
-              <div><p className="eyebrow"><span /> Ljudi i kamen</p><h2>Povijest i uporaba</h2><p>{mineral.history}</p></div>
-            </section>
-            <section id="zanimljivosti" className="story-section facts-section">
-              <p className="section-number">05</p>
-              <div>
-                <p className="eyebrow"><span /> Vrijedi zapamtiti</p>
-                <h2>Zanimljivosti</h2>
-                <ol>{mineral.facts.map((fact, index) => <li key={fact}><span>{String(index + 1).padStart(2, "0")}</span><p>{fact}</p></li>)}</ol>
-              </div>
-            </section>
-            <section id="izvori" className="story-section sources-section">
-              <p className="section-number">06</p>
-              <div>
-                <p className="eyebrow"><span /> Provjera činjenica</p>
-                <h2>Izvori</h2>
-                <p>Sažetak se temelji na mineralogijskim bazama, geološkim službama, muzejima i gemološkim istraživanjima. Za detaljnije čitanje:</p>
-                <ul>
-                  {sources.map((source) => (
-                    <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={16} aria-hidden="true" /></a></li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          </div>
-        </div>
-      </article>
-
-      <nav className="specimen-navigation" aria-label="Sljedeći i prethodni primjerak">
-        {previous ? <Link href={`/minerali/${previous.slug}`}><ArrowLeft aria-hidden="true" /><span><small>Prethodni primjerak</small>{previous.name}</span></Link> : null}
-        {next ? <Link href={`/minerali/${next.slug}`}><span><small>Sljedeći primjerak</small>{next.name}</span><ArrowRight aria-hidden="true" /></Link> : null}
-      </nav>
-
-      <div className="back-to-collection">
-        <Link href="/#zbirka">Pogledaj svih 24 primjerka <ArrowUpRight size={18} aria-hidden="true" /></Link>
-      </div>
+        </nav>
+      </main>
       <SiteFooter />
-    </main>
+    </>
   );
 }

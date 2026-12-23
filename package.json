@@ -8,13 +8,17 @@
     "start": "next start --hostname 0.0.0.0",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "check:site": "node scripts/check-site.mjs",
     "generate:qr": "node --env-file-if-exists=.env scripts/generate-qr.mjs",
+    "import:collection-images": "node scripts/import-collection-images.mjs",
+    "generate:og": "node scripts/generate-og.mjs",
     "optimize:images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "lucide-react": "^0.542.0",
     "next": "16.3.2",
-    "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sharp": "^0.34.3"
@@ -27,6 +31,7 @@
     "@types/react-dom": "^19.1.6",
     "eslint": "^9.28.0",
     "eslint-config-next": "16.3.2",
+    "qrcode": "^1.5.4",
     "tailwindcss": "^4.1.12",
     "typescript": "^5.8.3"
   },

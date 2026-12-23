@@ -90,8 +90,8 @@ export const contentSources: Record<string, ContentSource[]> = {
     { label: "Journal of Gemmology — Indian and Tanzanian material", url: "https://gem-a.com/wp-content/uploads/2018/02/JoG-Vol-36-No.-2-Online.pdf" },
   ],
   "jagoda-kvarc": [
-    { label: "GIA — Strawberry quartz inclusions", url: "https://www.gia.edu/doc/fall-2021-gems-gemology-v2.pdf" },
-    { label: "Mindat — specimen from Kazakhstan", url: "https://www.mindat.org/X0U-TTC" },
+    { label: "GIA — Pink aventurine quartz sold as strawberry quartz", url: "https://www.gia.edu/gems-gemology/fall-2021-gemnews-pink-aventurine-quartz-algurite-inclusions" },
+    { label: "Mindat — Strawberry Quartz", url: "https://www.mindat.org/min-11401.html" },
   ],
   "jaspis-dalmatinac": [
     { label: "GIA — True Colors of “Dalmatian Jasper”", url: "https://www.gia.edu/gems-gemology/fall-2017-dalmatian-jasper" },

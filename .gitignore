@@ -6,3 +6,5 @@ node_modules/
 generated-qr/
 *.log
 .DS_Store
+.pnpm-store/
+*.tsbuildinfo

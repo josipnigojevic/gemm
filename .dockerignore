@@ -9,3 +9,7 @@ generated-qr
 *.log
 .DS_Store
 README.md
+.pnpm-store
+.claude
+docs
+*.tsbuildinfo

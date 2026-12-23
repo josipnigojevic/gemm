@@ -2,18 +2,15 @@ import Link from "next/link";
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="footer-brand">
-        <span className="brand-mark brand-mark-light" aria-hidden="true">ZM</span>
-        <div>
-          <strong>Zbirka minerala</strong>
-          <p>24 priče zapisane u kamenu.</p>
-        </div>
+    <footer className="bg-ink text-paper">
+      <div className="wrap flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between md:py-12">
+        <p className="max-w-[62ch] text-base text-paper/80">
+          Zbirka minerala obrazovna je stranica uz fizički postav. Povijesna vjerovanja o kamenju navode se samo kao povijesna vjerovanja.
+        </p>
+        <Link className="inline-flex min-h-12 shrink-0 items-center underline decoration-paper/40 underline-offset-4 hover:decoration-paper" href="/#zbirka">
+          Svi primjerci
+        </Link>
       </div>
-      <p className="footer-note">
-        Sadržaj je obrazovni i temelji se na mineralogiji i geologiji. Povijesna vjerovanja, gdje su spomenuta, jasno su odvojena od znanstvenih činjenica.
-      </p>
-      <Link className="footer-link" href="/#zbirka">Svi primjerci</Link>
     </footer>
   );
 }
